@@ -1,101 +1,137 @@
 import { useFormik } from "formik";
-import * as yup from "yup"
+import * as yup from "yup";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams } from "react-router-dom";
+import { submitRSVP } from "../Features/rsvp/rsvpSlice";
+
 function RSVP() {
-    const formik = useFormik({
-        initialValues:{
-            name:"",
-            email:"",
-            phoneno:"",
-            attending:0,
-            isAttending:""
-        },
-        validationSchema: yup.object({
-            name: yup.string().required(),
-            email: yup.string().email("Enter a valid schema").required(),
-            phoneno: yup.number().required(),
-            attending: yup.number().required(),
-            isAttending: yup.string().required(),
-        }),
-        onSubmit: values=>{
-            console.log(values);
-        }
+  const dispatch = useDispatch();
+  const { eventId } = useParams();
+  const { user } = useSelector((state) => state.auth); // from auth slice
+  const { ticket, status, error } = useSelector((state) => state.rsvp);
 
-    });
+  const formik = useFormik({
+    enableReinitialize: true,
+    initialValues: {
+      name: user?.name || "",
+      email: user?.email || "",
+      phoneno: "",
+      attending: 1,
+      isAttending: "",
+    },
+    validationSchema: yup.object({
+      name: yup.string().required("Name is required"),
+      email: yup.string().email("Enter a valid email").required("Email is required"),
+      phoneno: yup.string().required("Phone number is required"),
+      attending: yup.number().min(1, "At least 1 guest").required(),
+      isAttending: yup.string().required("Please select an option"),
+    }),
+    onSubmit: (values) => {
+      const payload = { ...values, eventId, userId: user.id };
+      dispatch(submitRSVP(payload));
+    },
+  });
 
-    return (
-         <div className='max-w-7xl max-h-lvh min-w-[350px]  m-auto bg-gray-200 py-6'>
-                <div className='min-w-3xs max-w-3xl rounded-xl bg-white/20 shadow-lg ring-1 ring-black/10 m-auto  p-6 flex flex-col justify-center items-center rounded-xl'>
-            <form onSubmit={formik.handleSubmit}>
-                <div className='mb-5 w-2xs '>
-                    <label htmlFor="name" className='block text-nowrap mb-2 text-sm font-medium text-gray-900  dark:text-white'>
-                        Full Name : 
-                    </label>
-                    <input type="text" name="name"
-                        value={formik.values.username}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        className='shadow-xs bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5'
-                    />
-                    {formik.errors.name && formik.touched.name}
-                </div>
-                <div className='mb-5 w-2xs '>
-                    <label htmlFor="email" className='block text-nowrap mb-2 text-sm font-medium text-gray-900 dark:text-white'>
-                        Email : 
-                    </label>
-                    <input type="email" name="email"
-                        value={formik.values.username}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        className='shadow-xs bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5'
-                    />
-                    {formik.errors.email && formik.touched.email?("enter valid email"):null}
-                </div>
-    
-                <div className='mb-5 w-2xs '>
-                    <label htmlFor="phoneno" className='block text-nowrap mb-2 text-sm font-medium text-gray-900 dark:text-white'>
-                        Phone No : 
-                    </label>
-                    <input type="number" name="phoneno" 
-                    value={formik.values.phoneno}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    className='shadow-xs bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5'
-                    />
-                    {formik.errors.phoneno && formik.touched.phoneno}
-                </div>
-                <div className='mb-5 w-2xs '>
-                    <label htmlFor="attending" className='block text-nowrap mb-2 text-sm font-medium text-gray-900 dark:text-white'>
-                        Attending : 
-                    </label>
-                    <input type="number" name="attending" 
-                    value={formik.values.attending}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    className='shadow-xs bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5'
-                    />
-                    {formik.errors.attending && formik.touched.attending}
-                </div>
-                <div className='mb-5 w-2xs '>
-                    <label htmlFor="isAttending" className='block text-nowrap mb-2 text-sm font-medium text-gray-900 dark:text-white'>
-                        Are you Attenting : 
-                    </label>
-                    <select name="isAttending" id="" 
-                    value={formik.values.isAttending}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        className='shadow-xs text-center bg-gray-50 border border-gray-300 text-gray-900 text-sm font-bold rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5'>
-                        <option value="Yes" >Yes</option>
-                        <option value="Maybe">Maybe</option>
-                        <option value="No">No</option>
-                    </select>
-                    {formik.errors.isAttending && formik.touched.isAttending}
-                </div>
-                <button type="submit" className='mb-5 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center'>Submit</button>
-            </form>
-                <p>Already have account <span className='text-red-400'>Sign Up</span> here</p>
-                </div>
-            </div>
-    );
+  return (
+    <div className="max-w-3xl m-auto bg-gray-200 py-6 px-4 rounded-lg shadow-lg">
+      <h1 className="text-2xl font-bold mb-2">RSVP for {eventId}</h1>
+      <p className="mb-4">Confirm your attendance below. Once submitted, you’ll receive a QR code ticket.</p>
+
+      <form onSubmit={formik.handleSubmit}>
+        {/* Name */}
+        <div className="mb-4">
+          <label htmlFor="name" className="block mb-1 font-medium">Full Name</label>
+          <input
+            type="text"
+            name="name"
+            value={formik.values.name}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className="w-full border rounded p-2"
+            disabled // cannot edit, comes from auth
+          />
+        </div>
+
+        {/* Email */}
+        <div className="mb-4">
+          <label htmlFor="email" className="block mb-1 font-medium">Email</label>
+          <input
+            type="email"
+            name="email"
+            value={formik.values.email}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className="w-full border rounded p-2"
+            disabled
+          />
+        </div>
+
+        {/* Phone */}
+        <div className="mb-4">
+          <label htmlFor="phoneno" className="block mb-1 font-medium">Phone No</label>
+          <input
+            type="text"
+            name="phoneno"
+            value={formik.values.phoneno}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className="w-full border rounded p-2"
+          />
+          {formik.touched.phoneno && formik.errors.phoneno && (
+            <p className="text-red-500 text-sm">{formik.errors.phoneno}</p>
+          )}
+        </div>
+
+        {/* Number of Guests */}
+        <div className="mb-4">
+          <label htmlFor="attending" className="block mb-1 font-medium">Number of Guests</label>
+          <input
+            type="number"
+            name="attending"
+            value={formik.values.attending}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className="w-full border rounded p-2"
+          />
+        </div>
+
+        {/* Attendance Option */}
+        <div className="mb-4">
+          <label htmlFor="isAttending" className="block mb-1 font-medium">Will you attend?</label>
+          <select
+            name="isAttending"
+            value={formik.values.isAttending}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className="w-full border rounded p-2"
+          >
+            <option value="">-- Select --</option>
+            <option value="Yes">Yes</option>
+            <option value="Maybe">Maybe</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+
+        {/* Submit */}
+        <button
+          type="submit"
+          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
+        >
+          Submit RSVP
+        </button>
+      </form>
+
+      {/* Feedback */}
+      {status === "loading" && <p className="mt-4 text-blue-500">Submitting RSVP...</p>}
+      {error && <p className="mt-4 text-red-500">Error: {error}</p>}
+      {ticket && (
+        <div className="mt-6 bg-green-100 p-4 rounded text-center">
+          <p>✅ RSVP Successful! Ticket ID: {ticket.ticketId}</p>
+          <img src={ticket.qrCode} alt="QR Code" className="mt-3 w-32 h-32 mx-auto border" />
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default RSVP;

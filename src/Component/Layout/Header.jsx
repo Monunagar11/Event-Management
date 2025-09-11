@@ -1,73 +1,149 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../../Features/auth/authSlice";
+import { useNavigate } from "react-router-dom";
+import { FaUserCircle } from "react-icons/fa";
 
 function Header() {
-    const [isNavOpen, setIsNavOpen] = useState(false);
+  const [isNavOpen, setIsNavOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const {user} = useSelector((state)=>state.auth);
 
-    const toggleNav = () => {
-        setIsNavOpen(!isNavOpen);
-    };
-    return (
-        <>
-<header className="flex flex-wrap sm:justify-start sm:flex-nowrap w-full bg-white text-sm py-3">
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const token = localStorage.getItem("token"); // use getItem instead of key
+
+  const handleLogout = () => {
+    dispatch(logout());
+    localStorage.removeItem("token");
+    navigate("/login");
+  };
+
+  const handleProfileClick = () => {
+    if (!token) {
+      // if user is not logged in → send to login page
+      navigate("/login");
+    } else {
+      // toggle profile dropdown
+      setIsProfileOpen(!isProfileOpen);
+    }
+  };
+
+  const toggleNav = () => {
+    setIsNavOpen(!isNavOpen);
+  };
+
+  return (
+    <header className="flex flex-wrap sm:justify-start sm:flex-nowrap w-full bg-white text-sm py-3 shadow-md">
       <nav className="max-w-[85rem] w-full mx-auto px-4 flex flex-wrap basis-full items-center justify-between">
-        <a className="sm:order-1 flex-none text-xl font-semibold focus:outline-hidden focus:opacity-80" href="#">
-          Brand
-        </a>
-        <div className="sm:order-3 flex items-center gap-x-2">
+        {/* Logo */}
+        <NavLink
+          to="/"
+          className="sm:order-1 flex-none text-xl text-red-600 font-semibold"
+        >
+          Eventro
+        </NavLink>
+
+        {/* Right section */}
+        <div className="sm:order-3 flex items-center gap-x-4 relative">
+          {/* Mobile nav toggle */}
           <button
             type="button"
-            className="sm:hidden hs-collapse-toggle relative size-9 flex justify-center items-center gap-x-2 rounded-lg border border-gray-200 bg-white text-gray-800 shadow-2xs hover:bg-gray-50 focus:outline-hidden focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none"
-            id="hs-navbar-alignment-collapse"
-            aria-expanded={isNavOpen ? "true" : "false"} // Update aria-expanded based on state
-            aria-controls="hs-navbar-alignment"
-            aria-label="Toggle navigation"
-            onClick={toggleNav} // Handle the click event
+            className="sm:hidden hs-collapse-toggle relative size-9 flex justify-center items-center rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50"
+            onClick={toggleNav}
           >
             {isNavOpen ? (
-              <svg className="block shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                className="block size-4"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
                 <path d="M18 6 6 18" />
                 <path d="m6 6 12 12" />
               </svg>
             ) : (
-              <svg className="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                className="size-4"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
                 <line x1="3" x2="21" y1="6" y2="6" />
                 <line x1="3" x2="21" y1="12" y2="12" />
                 <line x1="3" x2="21" y1="18" y2="18" />
               </svg>
             )}
-            <span className="sr-only">Toggle</span>
           </button>
-          <button type="button" className="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-2xs hover:bg-gray-50 focus:outline-hidden focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none">
-            Button
-          </button>
+
+          {/* Profile / Login */}
+          <div className="relative">
+            <button
+              onClick={handleProfileClick}
+              className="flex items-center gap-2 px-2 py-1 rounded-full hover:bg-gray-100"
+            >
+              <FaUserCircle size={28} className="text-gray-700" />
+            </button>
+
+            {/* Dropdown only if logged in */}
+            {token && isProfileOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+                <div className="px-4 py-2 text-sm text-gray-700 border-b">
+                  <p className="font-medium">Hello {user.name}</p>
+                  <p className="text-xs text-gray-500 truncate">
+                    {user.email} 
+                  </p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                >
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
         </div>
+
+        {/* Nav links */}
         <div
-          id="hs-navbar-alignment"
           className={`hs-collapse overflow-hidden transition-all duration-300 basis-full grow sm:grow-0 sm:basis-auto sm:block sm:order-2 ${
-            isNavOpen ? 'block' : 'hidden'
-          }`} // Conditionally show/hide based on state
-          aria-labelledby="hs-navbar-alignment-collapse"
+            isNavOpen ? "block" : "hidden"
+          }`}
         >
-          <div className="w-full flex flex-col gap-5 mt-5 sm:flex-row sm:items-center sm:mt-0 sm:ps-5">
-            <a className="font-medium  text-blue-500 focus:outline-hidden" href="#" aria-current="page">
-              Landing
-            </a>
-            <a className="font-medium text-gray-600 hover:text-gray-400 focus:outline-hidden focus:text-gray-400" href="#">
-              Account
-            </a>
-            <a className="font-medium text-gray-600 hover:text-gray-400 focus:outline-hidden focus:text-gray-400" href="#">
-              Work
-            </a>
-            <a className="font-medium text-gray-600 hover:text-gray-400 focus:outline-hidden focus:text-gray-400" href="#">
-              Blog
-            </a>
+          <div className="w-full flex flex-col gap-3 mt-5 sm:flex-row sm:items-center sm:mt-0 sm:ps-5">
+            <NavLink
+              to="/"
+              className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
+            >
+              Home
+            </NavLink>
+            <NavLink
+              to="/events"
+              className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
+            >
+              Events
+            </NavLink>
+            <NavLink
+              to="/createevent"
+              className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
+            >
+              Create Event
+            </NavLink>
+            <NavLink
+              to="/contactus"
+              className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
+            >
+              Contact Us
+            </NavLink>
           </div>
         </div>
       </nav>
     </header>
-        </>
-    );
+  );
 }
 
 export default Header;

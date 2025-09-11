@@ -1,14 +1,18 @@
 import {useFormik} from 'formik'
+import { useDispatch } from 'react-redux';
 import * as yup from "yup"
+import { registerUser } from '../Features/auth/authSlice';
+import { Navigate } from 'react-router';
 
 function Register() {
+        const dispatch = useDispatch();
 
     const formik = useFormik({
             initialValues:{
                 name:"",
                 email:"",
                 password:"",
-                role:"User",
+                role:"USER",
             },
             validationSchema: yup.object({
                 name: yup.string().required(),
@@ -16,12 +20,24 @@ function Register() {
                 password:yup.string().required("Password is required"),
                 role: yup.string().required()
             }),
-            onSubmit:values=>{
-                console.log(values);
+            onSubmit:async(values)=>{
+               const res = await dispatch(registerUser(values));
+
+      if (res.meta.requestStatus === "fulfilled") {
+        // redirect based on role
+        if (values.role === "HOST") {
+          Navigate("/login");
+        } else {
+          navigate("/");
+        }
+      }
+                
             }
         })
         return (
-    
+    <>
+            <h1>Create an Account</h1>
+            <p>Join our community and start creating or attending amazing events.</p>
             <div className='max-w-7xl max-h-lvh min-w-[350px]  m-auto bg-gray-200 py-6'>
                 <div className='min-w-3xs max-w-3xl rounded-xl bg-white/20 shadow-lg ring-1 ring-black/10 m-auto  p-6 flex flex-col justify-center items-center rounded-xl'>
             <form onSubmit={formik.handleSubmit}>
@@ -71,16 +87,17 @@ function Register() {
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         className='shadow-xs text-center bg-gray-50 border border-gray-300 text-gray-900 text-sm font-bold rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5'>
-                        <option value="host" >Host</option>
-                        <option value="user">User</option>
+                        <option value="HOST" >Host</option>
+                        <option value="USER">User</option>
                     </select>
                     {formik.errors.role && formik.touched.role}
                 </div>
                 <button type="submit" className='mb-5 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center'>Submit</button>
             </form>
-                <p>Already have account <span className='text-red-400'>Sign Up</span> here</p>
+                <p>Already have account <span className='text-red-400'>Sign In</span> here</p>
                 </div>
             </div>
+    </>
         );
 }
 
