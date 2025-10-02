@@ -1,4 +1,8 @@
-import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Navigate,
+} from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import AppLayout from "./Component/Layout/AppLayout";
@@ -19,7 +23,7 @@ import UserDashboard from "./Pages/UserDashboard";
 function ProtectedRoute({ children, role }) {
   const { user } = useSelector((state) => state.auth);
   const token = localStorage.getItem("token");
-  if(token){
+  if (token) {
     if (role && user.role !== role) return <Navigate to="/" replace />;
     return children;
   }
@@ -41,12 +45,14 @@ function App() {
         { path: "contactus", element: <ContactUs /> },
         { path: "login", element: <Login /> },
         { path: "register", element: <Register /> },
-        { path: "rsvp/:eventId", 
+        {
+          path: "rsvp/:eventId",
           element: (
             <ProtectedRoute role="USER">
               <RSVP />
             </ProtectedRoute>
-          ), }, // RSVP tied to event
+          ),
+        }, // RSVP tied to event
         {
           path: "createevent",
           element: (

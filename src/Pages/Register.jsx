@@ -2,10 +2,11 @@ import {useFormik} from 'formik'
 import { useDispatch } from 'react-redux';
 import * as yup from "yup"
 import { registerUser } from '../Features/auth/authSlice';
-import { Navigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 
 function Register() {
         const dispatch = useDispatch();
+        const navigate = useNavigate();
 
     const formik = useFormik({
             initialValues:{
@@ -26,7 +27,7 @@ function Register() {
       if (res.meta.requestStatus === "fulfilled") {
         // redirect based on role
         if (values.role === "HOST") {
-          Navigate("/login");
+          navigate("/login");
         } else {
           navigate("/");
         }

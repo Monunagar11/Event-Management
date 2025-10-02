@@ -8,7 +8,7 @@ import { FaUserCircle } from "react-icons/fa";
 function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const {user} = useSelector((state)=>state.auth);
+  const { user } = useSelector((state) => state.auth);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -19,7 +19,6 @@ function Header() {
     localStorage.removeItem("token");
     navigate("/login");
   };
-
   const handleProfileClick = () => {
     if (!token) {
       // if user is not logged in → send to login page
@@ -29,14 +28,27 @@ function Header() {
       setIsProfileOpen(!isProfileOpen);
     }
   };
-
   const toggleNav = () => {
     setIsNavOpen(!isNavOpen);
   };
 
+  const handleHomeNav = ()=>{
+    if (token && user?.role === "HOST") {
+      console.log("admin")
+      return "admindashboard"
+    }
+    else if (token && user?.role === "USER") {
+      console.log("user")
+      return "userdashboard"
+      
+    } else {
+      return "/"
+    }
+  }
+  
   return (
     <header className="flex flex-wrap sm:justify-start sm:flex-nowrap w-full bg-white text-sm py-3 shadow-md">
-      <nav className="max-w-[85rem] w-full mx-auto px-4 flex flex-wrap basis-full items-center justify-between">
+      <nav className="max-w-[85rem] w-full mx-auto pt-2 px-4 flex flex-wrap basis-full items-center justify-between">
         {/* Logo */}
         <NavLink
           to="/"
@@ -93,9 +105,7 @@ function Header() {
               <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
                 <div className="px-4 py-2 text-sm text-gray-700 border-b">
                   <p className="font-medium">Hello {user.name}</p>
-                  <p className="text-xs text-gray-500 truncate">
-                    {user.email} 
-                  </p>
+                  <p className="text-xs text-gray-500 truncate">{user.email}</p>
                 </div>
                 <button
                   onClick={handleLogout}
@@ -116,7 +126,7 @@ function Header() {
         >
           <div className="w-full flex flex-col gap-3 mt-5 sm:flex-row sm:items-center sm:mt-0 sm:ps-5">
             <NavLink
-              to="/"
+              to={handleHomeNav()}
               className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
             >
               Home
@@ -127,12 +137,16 @@ function Header() {
             >
               Events
             </NavLink>
-            <NavLink
-              to="/createevent"
-              className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
-            >
-              Create Event
-            </NavLink>
+
+            {token && user?.role === "HOST" && (
+              <NavLink
+                to="/createevent"
+                className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
+              >
+                Create Event
+              </NavLink>
+            )}
+
             <NavLink
               to="/contactus"
               className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
