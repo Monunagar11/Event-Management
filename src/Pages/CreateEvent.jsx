@@ -27,9 +27,12 @@ function CreateEvent() {
     }),
     onSubmit: async (values) => {
       await dispatch(createEvent(values));
+      console.log(values)
       navigate("/myevent");
     },
   });
+
+
             return (
         
             <div className="max-w-7xl min-w-[350px] mx-auto bg-gray-100 py-10 px-4">

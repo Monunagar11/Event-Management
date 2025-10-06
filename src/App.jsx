@@ -64,7 +64,7 @@ function App() {
         {
           path: "myevent",
           element: (
-            <ProtectedRoute role="HOST">
+            <ProtectedRoute>
               <MyEvent />
             </ProtectedRoute>
           ),

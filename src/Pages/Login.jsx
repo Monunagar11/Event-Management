@@ -26,8 +26,7 @@ function Login() {
 
   // Redirect after login
   useEffect(() => {
-    
-     if (user) {
+    if (user) {
       if (user.role === "HOST") {
         navigate("/admindashboard", { replace: true });
       } else {
@@ -35,7 +34,7 @@ function Login() {
       }
     } else {
       navigate("/login", { replace: true });
-    }// or "/dashboard"
+    } // or "/dashboard"
   }, [user, navigate]);
 
   return (
@@ -100,6 +99,8 @@ function Login() {
               )}
             </div>
 
+            {/* if invalid credential filled */}
+            {error != "null" && <p className="text-red-500">{error}</p>}
             {/* Submit Button */}
             <button
               type="submit"

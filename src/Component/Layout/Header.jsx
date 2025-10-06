@@ -34,18 +34,16 @@ function Header() {
 
   const handleHomeNav = ()=>{
     if (token && user?.role === "HOST") {
-      console.log("admin")
       return "admindashboard"
     }
     else if (token && user?.role === "USER") {
-      console.log("user")
       return "userdashboard"
       
     } else {
       return "/"
     }
   }
-  
+
   return (
     <header className="flex flex-wrap sm:justify-start sm:flex-nowrap w-full bg-white text-sm py-3 shadow-md">
       <nav className="max-w-[85rem] w-full mx-auto pt-2 px-4 flex flex-wrap basis-full items-center justify-between">
@@ -137,14 +135,32 @@ function Header() {
             >
               Events
             </NavLink>
-
+            {/* User role specific navigations */}
+            {token && user?.role === "USER" && (
+              <NavLink
+                to="/myevent"
+                className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
+              >
+                My Events
+              </NavLink>
+            )}
+            {/* Host role based specific navigations */}
             {token && user?.role === "HOST" && (
+              <>
               <NavLink
                 to="/createevent"
                 className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
               >
                 Create Event
               </NavLink>
+
+              <NavLink
+                to="/myevent"
+                className="block p-1 px-5 rounded-2xl font-medium sm:text-lg text-gray-600 hover:text-blue-500"
+              >
+                My Events
+              </NavLink>
+              </>
             )}
 
             <NavLink

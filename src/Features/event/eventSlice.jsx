@@ -22,7 +22,7 @@ export const fetchRSVPs = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/rsvps/me", {
+      const res = await axios.get("http://localhost:5000/api/rsvp/me", {
         headers: { Authorization: `Bearer ${token}` },
       });
       return res.data;
@@ -73,7 +73,6 @@ export const updateEvent = createAsyncThunk(
     const res = await axios.put(`${API_URL}/${id}`, eventData, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    console.log(res.data)
     return res.data;
   } catch (err) {
     return rejectWithValue(err.response?.data?.message || "Failed to update event");
@@ -129,6 +128,7 @@ const eventSlice = createSlice({
       .addCase(fetchMyEvents.fulfilled, (state, action) => {
         state.loading = false;
         state.myEvents = action.payload;
+        // console.log(action.payload)
       })
       .addCase(fetchMyEvents.rejected, (state, action) => {
         state.loading = false;

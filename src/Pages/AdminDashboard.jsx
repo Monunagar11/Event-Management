@@ -71,10 +71,13 @@ function AdminDashboard() {
               <tr key={event.id} className="border-t">
                 <td className="p-2">{event.title}</td>
                 <td className="p-2">
-                  {new Date(event.date_time).toLocaleDateString()}
+                  {new Date(event.date).toLocaleDateString()}{" "}
+                  {new Date(event.date).toLocaleTimeString()}
                 </td>
                 <td className="p-2">{event.rsvp_count || 0}</td>
-                <td className="p-2">₹{(event.rsvp_count || 0) * event.price}</td>
+                <td className="p-2">
+                  ₹{(event.rsvp_count || 0) * event.price}
+                </td>
               </tr>
             ))}
           </tbody>

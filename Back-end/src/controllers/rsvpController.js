@@ -20,7 +20,8 @@ export async function submitRSVP(req, res) {
 
   // Event exists?
   const event = await pool.query(`SELECT capacity FROM events WHERE id=$1`, [eventId]);
-  if (event.rows.length === 0) return res.status(404).json({ message: "Event not found" });
+  if (event.rows.length === 0)
+    return res.status(404).json({ message: "Event not found" });
 
   // Capacity check for confirmed only
   if (isAttending === "Yes") {
@@ -35,7 +36,12 @@ export async function submitRSVP(req, res) {
   }
 
   const status =
-    isAttending === "Yes" ? "CONFIRMED" : isAttending === "Maybe" ? "MAYBE" : "DECLINED";
+    isAttending === "Yes"
+      ? "CONFIRMED"
+      : isAttending === "Maybe"
+      ? "MAYBE"
+      : "DECLINED";
+
   const qrToken = generateToken();
 
   try {
@@ -49,16 +55,28 @@ export async function submitRSVP(req, res) {
     res.status(201).json({
       success: true,
       ticketId: r.rows[0].id,
-      qrCode
+      qrCode,
     });
+
   } catch (err) {
-    // unique(user_id,event_id) violation
+    console.log("Error code:", err.code);
+
+    // ✅ handle duplicate RSVP gracefully
     if (err.code === "23505") {
-      return res.status(400).json({ message: "You already RSVPed for this event" });
+      return res
+        .status(400)
+        .json({ message: "You already RSVPed for this event" });
     }
-    throw err;
+
+    // ✅ for all other errors
+    console.error("Unexpected RSVP error:", err.message);
+    return res
+      .status(500)
+      .json({ message: "Server error while submitting RSVP" });
   }
+
 }
+
 
 export async function validateQR(req, res) {
   const { qrCode } = z.object({ qrCode: z.string().min(8) }).parse(req.body);
@@ -104,3 +122,40 @@ export async function eventRSVPs(req, res) {
   );
   res.json(r.rows);
 }
+
+
+export const getMyRSVPs = async (req, res) => {
+  try {
+    const userId = req.user?.id; // from auth middleware
+
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized access — please login" });
+    }
+
+    const result = await pool.query(
+      `SELECT 
+         r.id AS rsvp_id,
+         r.status,
+         r.guests,
+         r.phone,
+         r.created_at,
+         e.id AS event_id,
+         e.title,
+         e.date,
+         e.location
+       FROM rsvps r
+       INNER JOIN events e ON r.event_id = e.id
+       WHERE r.user_id = $1
+       ORDER BY r.created_at DESC`,
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(200).json({ message: "No RSVPs found", data: [] });
+    }
+    res.status(200).json({ success: true, count: result.rows.length, data: result.rows });
+  } catch (err) {
+    console.error("❌ Error fetching user RSVPs:", err.message);
+    res.status(500).json({ message: "Server error while fetching RSVPs" });
+  }
+};

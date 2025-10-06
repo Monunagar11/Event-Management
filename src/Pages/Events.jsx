@@ -29,9 +29,9 @@ function Events() {
             >
               <h2 className="text-lg font-bold text-gray-800">{event.title}</h2>
               <p className="text-sm text-gray-500">
-                {/* {event.date_time
-                  ? new Date(event.date_time).toLocaleDateString()
-                  : "N/A"} */}gf
+                {event.date
+                      ? (new Date(event.date).toLocaleDateString() + "/" + new Date(event.date).toLocaleTimeString()) 
+                      : "N/A"}
               </p>
               <p className="text-gray-600">{event.location}</p>
               <p className="mt-2 text-gray-700 text-sm line-clamp-3">

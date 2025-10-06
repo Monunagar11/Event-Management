@@ -29,6 +29,23 @@ export const fetchEventRSVPs = createAsyncThunk(
   }
 );
 
+export const fetchRSVPs = createAsyncThunk(
+  "rsvp/fetchRSVPs",
+  async (_, {rejectWithValue}) => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.get(`${API_URL}/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return res.data.data || res.data;
+      
+    } catch (error) {
+      return rejectWithValue(err.response?.data?.message || "Failed to fetch my rsvp");
+      
+    }
+  }
+);
+
 // 3. Validate QR Code
 export const validateQR = createAsyncThunk(
   "rsvp/validateQR",
@@ -60,19 +77,52 @@ const rsvpSlice = createSlice({
       })
       .addCase(submitRSVP.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.error.message;
+        state.error = action.payload || action.error.message;
+      })
+
+      .addCase(fetchRSVPs.pending, (state) => {
+        state.status = "loading";
+      })
+
+      .addCase(fetchRSVPs.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.rsvps = action.payload;
+      })
+
+      .addCase(fetchRSVPs.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload || action.error.message;
       })
 
       // Fetch RSVPs
+
+      .addCase(fetchEventRSVPs.pending, (state) => {
+        state.status = "loading";
+      })
+
       .addCase(fetchEventRSVPs.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.rsvps = action.payload;
       })
 
+      .addCase(fetchEventRSVPs.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload || action.error.message;
+      })
+
       // Validate QR
+      .addCase(validateQR.pending, (state) => {
+        state.status = "loading";
+      })
+
       .addCase(validateQR.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.validation = action.payload; 
+      })
+
+      .addCase(validateQR.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload || action.error.message;
       });
   },
 });

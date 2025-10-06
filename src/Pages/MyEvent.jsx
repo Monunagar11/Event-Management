@@ -42,9 +42,9 @@ function MyEvent() {
                 <tr key={event.id} className="border-b hover:bg-gray-50 transition">
                   <td className="px-4 py-2 font-medium text-gray-800">{event.title}</td>
                   <td className="px-4 py-2">
-                    {/* {event.date_time
-                      ? new Date(event.date_time).toLocaleDateString()
-                      : "N/A"} */}gf
+                    {event.date
+                      ? (new Date(event.date).toLocaleDateString() + "/" + new Date(event.date).toLocaleTimeString()) 
+                      : "N/A"}
                   </td>
                   <td className="px-4 py-2">{event.location}</td>
                   <td className="px-4 py-2 text-center">{event.rsvp_count || 0}</td>
