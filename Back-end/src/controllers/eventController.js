@@ -73,7 +73,7 @@ export const getMyEvents = async (req, res) => {
        GROUP BY e.id
        ORDER BY e.date DESC`,
       [host_id]
-    );console.log(result.rows)
+    );
 
     res.json(result.rows);
   } catch (err) {
